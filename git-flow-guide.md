@@ -16,6 +16,13 @@ Git Flow es un modelo de ramificación para Git que establece un flujo de trabaj
 
 ## Mas ocupados y útiles comandos de Git
 
+### Commits
+
+```ps
+# Editar el mensaje del último commit local (sin cambiar contenido)
+git commit --amend -m "Nuevo mensaje del commit"
+```
+
 ### Visualización e Historial
 
 ```ps
