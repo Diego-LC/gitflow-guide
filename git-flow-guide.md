@@ -240,6 +240,52 @@ git flow feature finish --force nueva-funcionalidad
 git flow feature finish --showcommands nueva-funcionalidad
 ```
 
+### Verificar PR hacia develop u otra rama antes de aceptarlo
+
+Antes de aceptar un pull request hacia `develop` u otra rama, puedes probar localmente si la rama del PR genera conflictos. La idea es crear una rama temporal basada en la rama remota actualizada y simular el merge desde la rama que se quiere aceptar. Como ejemplo se usa `develop` como rama base y `nombre-rama-del-pr` como rama del PR.
+
+```bash
+# 1. Actualizar referencias remotas sin modificar tu rama actual
+git fetch origin
+
+# 2. Crear una rama temporal basada en la rama remota actualizada
+git switch -c prueba-pr origin/develop
+
+# 3. Intentar fusionar la rama del PR sin crear el commit de merge
+git merge --no-commit --no-ff origin/nombre-rama-del-pr
+```
+
+Si el merge no muestra conflictos, Git pudo combinar ambas ramas automáticamente. Si aparecen conflictos, puedes revisar qué archivos los tienen:
+
+```bash
+# Ver estado general del merge
+git status
+
+# Listar solo archivos con conflictos
+git diff --name-only --diff-filter=U
+```
+
+Cuando termines la prueba, limpia la rama temporal:
+
+```bash
+# Si el merge quedó en curso, abortarlo
+git merge --abort
+
+# Volver a develop y borrar la rama temporal
+git switch develop
+git branch -D prueba-pr
+```
+
+Si el PR se aceptará usando rebase en lugar de merge commit, prueba el escenario con `rebase`:
+
+```bash
+git fetch origin
+git switch -c prueba-pr origin/nombre-rama-del-pr
+git rebase origin/develop
+```
+
+> Importante: que no existan conflictos de merge no garantiza que el código funcione correctamente. Después de esta prueba, revisa los cambios y ejecuta los tests del proyecto si existen.
+
 ## 💡 Ejemplos Prácticos
 
 ### Ejemplo 1: Desarrollo de Nueva Funcionalidad
